@@ -17,7 +17,7 @@ pip install "fastmcp>=2.0.0"
 ## Запуск
 
 ```bash
-python rtsp-snapshot-mcp.py
+python rtsp_snapshot_mcp.py
 ```
 
 Сервер работает через stdio-транспорт и ожидает MCP-запросы.
@@ -73,7 +73,7 @@ docker run -i --rm -e RTSP_URL=rtsp://user:pass@192.168.1.100/stream rtsp-snapsh
     "rtsp": {
       "type": "stdio",
       "command": "python",
-      "args": ["/path/to/rtsp-snapshot-mcp.py"],
+      "args": ["/path/to/rtsp_snapshot_mcp.py"],
       "env": {
         "RTSP_URL": "rtsp://user:pass@192.168.1.100/stream"
       }
