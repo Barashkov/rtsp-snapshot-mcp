@@ -9,12 +9,9 @@ from typing import Optional
 from fastmcp import FastMCP
 
 try:
-    from fastmcp import Image as FastMCPImage
+    from fastmcp.utilities.types import Image as FastMCPImage
 except ImportError:
-    try:
-        from fastmcp.utilities.types import Image as FastMCPImage
-    except ImportError:
-        FastMCPImage = None
+    FastMCPImage = None
 
 FFMPEG_BIN = os.getenv("FFMPEG_BIN", "ffmpeg")
 DEFAULT_RTSP_URL = os.getenv("RTSP_URL", "")
@@ -28,27 +25,35 @@ DEFAULT_MAX_WIDTH = int(os.getenv("MAX_IMAGE_DIMENSION", "512"))
 MIN_WIDTH = 64
 MAX_WIDTH_LIMIT = 2560
 
-mcp = FastMCP("rtsp-snapshot")
+mcp = FastMCP("rtsp-snapshot-mcp")
 
 
 def grab_frame(url: str, max_width: int) -> bytes:
     with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
         out_path = tmp.name
 
+    # rtsp_transport работает только с rtsp:// URL
+    is_rtsp = url.startswith("rtsp://") or url.startswith("rtsps://")
+    
     cmd = [
         FFMPEG_BIN,
         "-y",
         "-hide_banner",
         "-loglevel", "error",
         "-nostdin",
-        "-rtsp_transport", RTSP_TRANSPORT,
+    ]
+    
+    if is_rtsp:
+        cmd.extend(["-rtsp_transport", RTSP_TRANSPORT])
+    
+    cmd.extend([
         "-i", url,
         "-frames:v", "1",
         "-an",
         "-vf", f"scale='min({max_width},iw)':-2",
         "-q:v", "5",
         out_path,
-    ]
+    ])
 
     try:
         proc = subprocess.run(cmd, capture_output=True, timeout=FFMPEG_TIMEOUT)
